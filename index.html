@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TECH POTENT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            abyss: '#030712',
+            midnight: '#0a1128',
+            navycard: '#0f172a',
+          },
+          boxShadow: {
+            glow: '0 0 24px rgba(37, 99, 235, 0.25)',
+            cyanGlow: '0 0 18px rgba(6, 182, 212, 0.3)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #030712;
+      color: #eff6ff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .bg-grid-blue {
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(37, 99, 235, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(14, 165, 233, 0.14), transparent 38%),
+        linear-gradient(to right, rgba(30, 64, 175, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 64, 175, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    @keyframes pulseDanger {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .timer-urgent {
+      animation: pulseDanger 0.75s infinite;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeInUp 0.28s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .confetti-piece {
+      position: fixed;
+      top: -16px;
+      pointer-events: none;
+      z-index: 60;
+      animation: confettiFall linear forwards;
+    }
+  </style>
+</head>
+<body class="bg-abyss bg-grid-blue text-blue-50 min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+
+  <div id="confettiContainer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-3 sm:px-0 pointer-events-none"></div>
+
+  <header class="w-full border-b border-blue-900/70 bg-midnight/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+      <button type="button" onclick="window.resetToNameScreen()" class="flex items-center gap-2.5 text-left group cursor-pointer shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-glow group-hover:scale-105 transition">
+          <span class="text-white font-black text-sm tracking-tight">TP</span>
+        </div>
+        <div>
+          <span class="block text-sm sm:text-base font-extrabold tracking-tight text-white">TECH POTENT</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 ml-auto">
+        <span id="cornerUserBadge" class="hidden px-2.5 py-1 rounded-lg bg-abyss/90 border border-blue-700/60 text-[11px] font-bold text-cyan-300 truncate max-w-[180px] sm:max-w-[260px]"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Tela inicial: seletor interativo ALUNO / PROFESSOR -->
+    <section id="screenHome" class="animate-fade-in space-y-5">
+      <div class="text-center max-w-2xl mx-auto pt-1">
+        <h1 class="text-4xl sm:text-6xl font-black tracking-tight uppercase text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.25)]">
+          TECH POTENTE
+        </h1>
+      </div>
+
+      <div class="max-w-xl mx-auto rounded-3xl bg-gradient-to-b from-blue-950/90 to-abyss/95 border border-blue-700/60 p-5 sm:p-6 shadow-glow">
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <button
+            type="button"
+            id="tabRoleStudent"
+            onclick="window.setEntryRole('student')"
+            class="py-3 px-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 border-2 border-sky-300 text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 shadow-glow transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm-7 9.18v4.32L12 20.3l7-3.8v-4.32L12 16l-7-3.82z"/>
+            </svg>
+            <span>ALUNO</span>
+          </button>
+
+          <button
+            type="button"
+            id="tabRoleTeacher"
+            onclick="window.setEntryRole('teacher'); window.handleQuickTeacherEnter(event);"
+            class="py-3 px-3.5 rounded-2xl bg-abyss/90 hover:bg-blue-950 border-2 border-blue-800/80 hover:border-blue-500 text-blue-100 font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20 3H4c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h3l-1 1v1h12v-1l-1-1h3c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 13H4V5h16v11z"/>
+              <circle cx="9.5" cy="9.5" r="2"/>
+              <path d="M6.5 14c0-1.33 2-2 3-2s3 .67 3 2v.5h-6V14z"/>
+            </svg>
+            <span>PROFESSOR</span>
+          </button>
+        </div>
+
+        <form id="authEntryForm" onsubmit="return window.handleAuthEntrySubmit(event);" class="space-y-4">
+          <div>
+            <label for="entryName" class="block text-[10px] font-extrabold uppercase tracking-wider text-sky-400 mb-1.5">
+              SEU NOME
+            </label>
+            <input
+              id="entryName"
+              type="text"
+              autocomplete="name"
+              placeholder="EX: ANA SOUZA"
+              style="background-color: #091226; color: #eff6ff; border-color: #1e3a8a;"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-950 focus:border-sky-400 text-white font-semibold placeholder-blue-300/45 outline-none transition text-xs"
+            />
+          </div>
+
+          <div id="studentClassFieldGroup">
+            <label for="entryClass" class="block text-[10px] font-extrabold uppercase tracking-wider text-sky-400 mb-1.5">
+              TURMA
+            </label>
+            <input
+              id="entryClass"
+              type="text"
+              autocomplete="off"
+              placeholder="EX: 8° ANO B"
+              style="background-color: #091226; color: #eff6ff; border-color: #1e3a8a;"
+              class="w-full px-4 py-3 rounded-2xl bg-slate-950 focus:border-sky-400 text-white font-semibold placeholder-blue-300/45 outline-none transition text-xs"
+            />
+          </div>
+
+          <p id="studentSchoolNote" class="text-center text-xs font-semibold text-blue-200/80 pt-1">
+            Colégio Municipal de Camacan
+          </p>
+
+          <button
+            type="submit"
+            id="mainEntrySubmitBtn"
+            onclick="return window.handleAuthEntrySubmit(event);"
+            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-cyan-500 text-white font-black text-xs uppercase tracking-wide flex items-center justify-center gap-2.5 shadow-glow transition cursor-pointer mt-2"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+              <polyline points="10 17 15 12 10 7"/>
+              <line x1="15" y1="12" x2="3" y2="12"/>
+            </svg>
+            <span id="mainEntrySubmitText">ENTRAR NO APLICATIVO</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tela de seleção de modo do aluno -->
+    <section id="screenDifficulty" class="hidden animate-fade-in max-w-4xl mx-auto w-full pt-2 space-y-6">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 border-b border-blue-800/70 pb-3">
+        <button
+          type="button"
+          id="tabAfterRegPercentage"
+          onclick="window.switchAfterRegisterTab('percentage')"
+          class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs sm:text-sm font-extrabold shadow-glow transition cursor-pointer"
+        >
+          O que é porcentagem
+        </button>
+        <button
+          type="button"
+          id="tabAfterRegModes"
+          onclick="window.switchAfterRegisterTab('modes')"
+          class="px-4 py-2.5 rounded-2xl bg-abyss/80 border border-blue-900 text-blue-400/60 text-xs sm:text-sm font-extrabold transition cursor-pointer"
+        >
+          Modos de Jogo (Bloqueado)
+        </button>
+      </div>
+
+      <!-- Sub-aba 1: O que é porcentagem com leitura até lá embaixo -->
+      <div id="afterRegPanelPercentage" class="rounded-3xl bg-gradient-to-b from-navycard to-midnight border border-blue-700/70 p-6 sm:p-8 shadow-glow space-y-5">
+        <div class="border-b border-blue-800/70 pb-3 flex items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">Conteúdo de Apoio</span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">O que é porcentagem</h2>
+          </div>
+          <span id="readingStatusBadge" class="px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold">
+            Arraste até o final
+          </span>
+        </div>
+
+        <div
+          id="percentageReadingScrollBox"
+          class="space-y-4 text-sm sm:text-base text-blue-100/90 leading-relaxed max-h-[360px] overflow-y-auto pr-2"
+        >
+          <p>
+            <span class="font-extrabold text-cyan-300">Porcentagem:</span> representa uma parte de um total dividido em <span class="font-bold text-white">100 partes iguais</span>, usando o símbolo <span class="font-bold text-white">%</span>.
+          </p>
+
+          <p>
+            <span class="font-bold text-white">Exemplo:</span> <span class="font-bold text-cyan-300">25%</span> é o mesmo que <span class="font-bold text-white">25/100</span> ou <span class="font-bold text-white">0,25</span>.
+          </p>
+
+          <div class="pt-2 space-y-2">
+            <h3 class="text-base font-extrabold text-cyan-300">Como calcular rápido:</h3>
+            <ul class="list-disc list-inside space-y-1.5 text-blue-100/90">
+              <li><span class="font-bold text-white">10% (divida por 10):</span> 10% de 200 = 20.</li>
+              <li><span class="font-bold text-white">50% (metade):</span> 50% de 80 = 40.</li>
+              <li><span class="font-bold text-white">25% (quarta parte):</span> 25% de 80 = 20.</li>
+              <li><span class="font-bold text-white">Qualquer valor:</span> multiplique a porcentagem pelo número e divida por 100 (ex.: 20% de 50 = 10).</li>
+            </ul>
+          </div>
+
+          <div id="readingBottomAnchor" class="pt-4 border-t border-blue-800/60 text-center space-y-1">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-cyan-300">Fim da Leitura</p>
+            <p id="readingIdentifiedText" class="text-xs sm:text-sm font-semibold text-blue-100">
+              Arraste até aqui embaixo para identificar que você leu todo o conteúdo.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-blue-800/60">
+          <p id="readingHelperHint" class="text-xs font-semibold text-amber-300">
+            Arraste o texto até lá embaixo para liberar o início do jogo.
+          </p>
+          <button
+            type="button"
+            id="btnStartFromReading"
+            disabled
+            onclick="window.unlockAndStartReadingGame()"
+            class="px-5 py-3 rounded-2xl bg-abyss/80 border border-blue-900 text-blue-400/50 text-xs sm:text-sm font-extrabold cursor-not-allowed transition"
+          >
+            Leitura Pendente • Arraste até o Fim
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-aba 2: Modos de Jogo -->
+      <div id="afterRegPanelModes" class="hidden grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-3xl bg-navycard border border-blue-700/70 p-5 flex flex-col justify-between shadow-glow">
+          <div>
+            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-xs font-extrabold uppercase">Liberado</span>
+            <h3 class="text-xl font-black text-white mt-3">Modo Fácil</h3>
+            <p class="text-xs text-blue-200/80 mt-1">20 questões • 15s por questão</p>
+          </div>
+          <button type="button" id="btnStartEasy" onclick="window.startGame('easy')" class="mt-6 w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-extrabold text-sm shadow-lg transition cursor-pointer">
+            Jogar Fácil
+          </button>
+        </div>
+
+        <div class="rounded-3xl bg-navycard border border-blue-800/70 p-5 flex flex-col justify-between">
+          <div>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-900/70 border border-blue-700/50 text-blue-200 text-xs font-extrabold uppercase">Médio</span>
+            <h3 class="text-xl font-black text-white mt-3">Modo Médio</h3>
+            <p class="text-xs text-blue-200/80 mt-1">10 questões • 25s por questão</p>
+            <p id="lockStatusMedium" class="mt-3 text-xs font-bold text-amber-300/90">Bloqueado: conclua o Modo Fácil primeiro.</p>
+          </div>
+          <button type="button" id="btnStartMedium" disabled onclick="window.startGame('medium')" class="mt-6 w-full py-3.5 rounded-2xl bg-abyss/80 border border-blue-900 text-blue-400/50 font-extrabold text-sm cursor-not-allowed">
+            Jogar Médio
+          </button>
+        </div>
+
+        <div class="rounded-3xl bg-navycard border border-blue-800/70 p-5 flex flex-col justify-between">
+          <div>
+            <span class="px-2.5 py-1 rounded-lg bg-blue-900/70 border border-blue-700/50 text-blue-200 text-xs font-extrabold uppercase">Difícil</span>
+            <h3 class="text-xl font-black text-white mt-3">Modo Difícil</h3>
+            <p class="text-xs text-blue-200/80 mt-1">5 questões • 30s por questão</p>
+            <p id="lockStatusHard" class="mt-3 text-xs font-bold text-amber-300/90">Bloqueado: conclua o Modo Fácil e o Modo Médio.</p>
+          </div>
+          <button type="button" id="btnStartHard" disabled onclick="window.startGame('hard')" class="mt-6 w-full py-3.5 rounded-2xl bg-abyss/80 border border-blue-900 text-blue-400/50 font-extrabold text-sm cursor-not-allowed">
+            Jogar Difícil
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela da partida e perguntas -->
+    <section id="screenGame" class="hidden animate-fade-in max-w-6xl mx-auto w-full space-y-3">
+      <div class="rounded-3xl bg-gradient-to-b from-navycard to-midnight border-2 border-blue-700/70 p-4 sm:p-6 shadow-glow space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2.5 border-b border-blue-800/70 pb-3">
+          <div id="timerBox" class="px-3.5 py-1.5 rounded-2xl bg-blue-950 border border-blue-500/60 text-center min-w-[78px]">
+            <span class="block text-[10px] uppercase tracking-wider text-blue-300 font-bold">Tempo</span>
+            <span id="hudTimer" class="text-lg sm:text-xl font-black text-white tabular-nums">15s</span>
+          </div>
+
+          <div class="text-center">
+            <span id="hudQuestionProgress" class="text-xs sm:text-base font-black text-cyan-300">Questão 1/20</span>
+          </div>
+
+          <button
+            type="button"
+            id="btnEliminateTwo"
+            onclick="window.useEliminateTwoHint()"
+            class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold shadow-cyanGlow transition cursor-pointer"
+          >
+            Dica: Eliminar 2 (<span id="hintsLeftCount">3</span>)
+          </button>
+        </div>
+
+        <div class="space-y-1">
+          <span id="questionActionBadge" class="inline-block px-2.5 py-1 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[11px] font-extrabold uppercase tracking-wider">
+            CALCULE A PORCENTAGEM
+          </span>
+          <h2 id="questionPrompt" class="text-2xl sm:text-4xl font-black text-white leading-tight">
+            Carregando questão...
+          </h2>
+          <p id="hintFeedbackText" class="text-xs sm:text-sm text-cyan-300 font-semibold min-h-[18px]"></p>
+        </div>
+
+        <div id="optionsGrid" class="grid grid-cols-2 gap-3 sm:gap-4"></div>
+      </div>
+    </section>
+
+    <!-- Tela de resultado final -->
+    <section id="screenResult" class="hidden animate-fade-in max-w-2xl mx-auto w-full pt-2">
+      <div class="rounded-3xl bg-gradient-to-b from-navycard to-midnight border border-blue-700/60 p-6 sm:p-8 shadow-glow text-center space-y-6">
+        <div>
+          <span id="resultModeBadge" class="px-3.5 py-1 rounded-full bg-blue-600/25 border border-blue-400/50 text-cyan-300 text-xs font-extrabold uppercase tracking-wider">
+            Modo Fácil • 20 Questões
+          </span>
+          <h2 id="resultCongratsTitle" class="text-2xl sm:text-4xl font-black text-white mt-3">Parabéns!</h2>
+          <p id="resultThankYouMessage" class="text-sm sm:text-base font-medium text-cyan-200/90 mt-2">
+            Obrigado por concluir este módulo! Continue praticando.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:gap-4">
+          <div class="rounded-2xl bg-abyss/90 border border-blue-800/70 p-4">
+            <span class="block text-[11px] uppercase tracking-wider text-blue-400 font-bold">Acertos</span>
+            <span id="resultCorrect" class="text-2xl sm:text-3xl font-black text-cyan-300 mt-1 block">0/20</span>
+          </div>
+          <div class="rounded-2xl bg-abyss/90 border border-blue-800/70 p-4">
+            <span class="block text-[11px] uppercase tracking-wider text-blue-400 font-bold">Aproveitamento</span>
+            <span id="resultPercent" class="text-2xl sm:text-3xl font-black text-white mt-1 block">0%</span>
+          </div>
+        </div>
+
+        <div id="saveResultBox" class="rounded-2xl bg-blue-950/70 border border-blue-700/50 px-4 py-3 text-xs sm:text-sm text-blue-100">
+          <span id="saveResultStatus">Salvando resultado para o professor...</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-1">
+          <button type="button" onclick="window.replayCurrentMode()" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white font-extrabold text-sm shadow-glow transition cursor-pointer">
+            Jogar Novamente
+          </button>
+          <button type="button" onclick="window.navigateTo('difficulty')" class="flex-1 py-3.5 rounded-2xl bg-blue-950 hover:bg-blue-900 border border-blue-700/60 text-white font-bold text-sm transition cursor-pointer">
+            Escolher Outro Modo
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Painel do professor -->
+    <section id="screenTeacherDashboard" class="hidden animate-fade-in space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-navycard to-midnight border border-blue-700/60 p-6 shadow-glow">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">Área do Professor</span>
+          <h2 id="teacherWelcomeTitle" class="text-2xl sm:text-3xl font-black text-white mt-1">Painel de Registros</h2>
+          <p class="text-xs sm:text-sm text-blue-200/75 mt-1">
+            Veja os alunos cadastrados e os resultados salvos nas partidas.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="window.refreshTeacherData()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+            Atualizar Dados
+          </button>
+          <button type="button" onclick="window.resetToNameScreen()" class="px-4 py-2.5 rounded-xl bg-abyss hover:bg-blue-950 border border-blue-700/60 text-blue-200 text-xs sm:text-sm font-bold transition cursor-pointer">
+            Sair do Painel
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="rounded-2xl bg-navycard border border-blue-800/70 p-4 sm:p-5">
+          <span class="text-xs font-bold uppercase text-blue-400">Alunos Cadastrados</span>
+          <p id="statTotalStudents" class="text-2xl sm:text-3xl font-black text-white mt-1">0</p>
+        </div>
+        <div class="rounded-2xl bg-navycard border border-blue-800/70 p-4 sm:p-5">
+          <span class="text-xs font-bold uppercase text-blue-400">Partidas Salvas</span>
+          <p id="statTotalAttempts" class="text-2xl sm:text-3xl font-black text-cyan-300 mt-1">0</p>
+        </div>
+        <div class="rounded-2xl bg-navycard border border-blue-800/70 p-4 sm:p-5">
+          <span class="text-xs font-bold uppercase text-blue-400">Aproveitamento Médio</span>
+          <p id="statAvgAccuracy" class="text-2xl sm:text-3xl font-black text-white mt-1">0%</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-navycard/90 border border-blue-800/70 p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="window.setTeacherModeFilter('all')" id="filterBtnAll" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold cursor-pointer">
+            Todos
+          </button>
+          <button type="button" onclick="window.setTeacherModeFilter('easy')" id="filterBtnEasy" class="px-3.5 py-2 rounded-xl bg-abyss hover:bg-blue-950 border border-blue-800 text-blue-200 text-xs font-bold cursor-pointer">
+            Fácil (20)
+          </button>
+          <button type="button" onclick="window.setTeacherModeFilter('medium')" id="filterBtnMedium" class="px-3.5 py-2 rounded-xl bg-abyss hover:bg-blue-950 border border-blue-800 text-blue-200 text-xs font-bold cursor-pointer">
+            Médio (10)
+          </button>
+          <button type="button" onclick="window.setTeacherModeFilter('hard')" id="filterBtnHard" class="px-3.5 py-2 rounded-xl bg-abyss hover:bg-blue-950 border border-blue-800 text-blue-200 text-xs font-bold cursor-pointer">
+            Difícil (5)
+          </button>
+        </div>
+
+        <input
+          id="teacherSearchInput"
+          type="text"
+          oninput="window.renderTeacherDashboard()"
+          placeholder="Buscar aluno ou turma..."
+          class="px-4 py-2 rounded-xl bg-abyss border border-blue-700/60 focus:border-cyan-400 text-sm text-white placeholder-blue-400/50 outline-none sm:w-64"
+        />
+      </div>
+
+      <div class="rounded-3xl bg-navycard border border-blue-800/70 overflow-hidden shadow-glow">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-abyss/80 text-blue-300 text-xs uppercase tracking-wider border-b border-blue-800/70">
+                <th class="py-3.5 px-4 font-bold">Aluno</th>
+                <th class="py-3.5 px-4 font-bold">Turma</th>
+                <th class="py-3.5 px-4 font-bold">Modo</th>
+                <th class="py-3.5 px-4 font-bold">Acertos</th>
+                <th class="py-3.5 px-4 font-bold">Aproveit.</th>
+                <th class="py-3.5 px-4 font-bold">Data/Hora</th>
+              </tr>
+            </thead>
+            <tbody id="teacherAttemptsTableBody" class="divide-y divide-blue-900/60 text-sm text-blue-100">
+              <tr>
+                <td colspan="6" class="py-8 text-center text-blue-300/70">Carregando registros salvos...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="rounded-3xl bg-navycard/80 border border-blue-800/70 p-5">
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-blue-300 mb-3">
+          Alunos Cadastrados
+        </h3>
+        <div id="registeredStudentsList" class="flex flex-wrap gap-2.5">
+          <span class="text-xs text-blue-300/70">Nenhum aluno cadastrado ainda.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full border-t border-blue-950 bg-abyss/90 py-4 px-4 text-center text-xs text-blue-400/75">
+    TECH POTENT • Modos Fácil (20), Médio (10) e Difícil (5)
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const MODE_CONFIG = {
+      easy: { key: 'easy', label: 'Fácil', questionCount: 20, secondsPerQuestion: 15, hintsAvailable: 3 },
+      medium: { key: 'medium', label: 'Médio', questionCount: 10, secondsPerQuestion: 25, hintsAvailable: 3 },
+      hard: { key: 'hard', label: 'Difícil', questionCount: 5, secondsPerQuestion: 30, hintsAvailable: 2 }
+    };
+
+    const state = {
+      currentScreen: 'home',
+      entryRole: 'student',
+      user: null,
+      db: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'tech-potent-app',
+      student: null,
+      teacher: null,
+      completedModes: { easy: false, medium: false, hard: false },
+      hasCompletedReading: false,
+      activeMode: 'easy',
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      correctCount: 0,
+      hintsLeft: 3,
+      timeLeft: 15,
+      timerId: null,
+      isTransitioning: false,
+      teacherModeFilter: 'all',
+      studentsList: [],
+      attemptsList: [],
+      unsubStudents: null,
+      unsubAttempts: null
+    };
+
+    window.showToast = function (title, message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const palette = {
+        success: 'border-cyan-400/60 bg-navycard text-white',
+        error: 'border-rose-500/70 bg-slate-950 text-rose-100',
+        info: 'border-blue-500/60 bg-navycard text-blue-50'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 shadow-2xl animate-fade-in ${palette[type] || palette.info}`;
+      toast.innerHTML = `
+        <p class="text-xs sm:text-sm font-extrabold">${escapeHtml(title)}</p>
+        <p class="text-xs opacity-85 mt-0.5">${escapeHtml(message)}</p>
+      `;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function clearQuestionTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    window.switchAfterRegisterTab = function (tabName) {
+      if (tabName === 'modes' && !state.hasCompletedReading) {
+        window.showToast('Leia até o final', 'Arraste o dedo até lá embaixo na leitura para liberar os modos de jogo.', 'info');
+        tabName = 'percentage';
+      }
+
+      const isPercentage = tabName !== 'modes';
+      const modesPanel = document.getElementById('afterRegPanelModes');
+      const percentagePanel = document.getElementById('afterRegPanelPercentage');
+      const modesTab = document.getElementById('tabAfterRegModes');
+      const percentageTab = document.getElementById('tabAfterRegPercentage');
+
+      if (modesPanel) {
+        modesPanel.classList.toggle('hidden', isPercentage);
+        modesPanel.classList.toggle('grid', !isPercentage);
+      }
+      if (percentagePanel) percentagePanel.classList.toggle('hidden', !isPercentage);
+
+      const activeTabClass =
+        'px-4 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 text-white text-xs sm:text-sm font-extrabold shadow-glow transition cursor-pointer';
+      const inactiveTabClass =
+        'px-4 py-2.5 rounded-2xl bg-navycard hover:bg-blue-950 border border-blue-700/60 text-blue-200 text-xs sm:text-sm font-extrabold transition cursor-pointer';
+      const lockedTabClass =
+        'px-4 py-2.5 rounded-2xl bg-abyss/80 border border-blue-900 text-blue-400/60 text-xs sm:text-sm font-extrabold transition cursor-pointer';
+
+      if (modesTab) {
+        modesTab.textContent = state.hasCompletedReading ? 'Modos de Jogo' : 'Modos de Jogo (Bloqueado)';
+        modesTab.className = isPercentage
+          ? (state.hasCompletedReading ? inactiveTabClass : lockedTabClass)
+          : activeTabClass;
+      }
+      if (percentageTab) percentageTab.className = isPercentage ? activeTabClass : inactiveTabClass;
+    };
+
+    function updateReadingUnlockUI() {
+      const badge = document.getElementById('readingStatusBadge');
+      const identifiedText = document.getElementById('readingIdentifiedText');
+      const helperHint = document.getElementById('readingHelperHint');
+      const startBtn = document.getElementById('btnStartFromReading');
+      const modesTab = document.getElementById('tabAfterRegModes');
+
+      if (state.hasCompletedReading) {
+        if (badge) {
+          badge.textContent = 'Leitura Identificada ✓';
+          badge.className = 'px-3 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-300 text-xs font-extrabold';
+        }
+        if (identifiedText) {
+          identifiedText.textContent = 'Leitura identificada até o final! Você já pode iniciar o jogo.';
+        }
+        if (helperHint) {
+          helperHint.textContent = 'Leitura concluída! Toque no botão para iniciar o jogo.';
+          helperHint.className = 'text-xs font-bold text-cyan-300';
+        }
+        if (startBtn) {
+          startBtn.disabled = false;
+          startBtn.textContent = 'Iniciar Jogo';
+          startBtn.className =
+            'px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 text-white text-xs sm:text-sm font-extrabold shadow-glow transition cursor-pointer';
+        }
+        if (modesTab) {
+          modesTab.textContent = 'Modos de Jogo';
+        }
+      } else {
+        if (badge) {
+          badge.textContent = 'Arraste até o final';
+          badge.className = 'px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold';
+        }
+        if (identifiedText) {
+          identifiedText.textContent = 'Arraste até aqui embaixo para identificar que você leu todo o conteúdo.';
+        }
+        if (helperHint) {
+          helperHint.textContent = 'Arraste o texto até lá embaixo para liberar o início do jogo.';
+          helperHint.className = 'text-xs font-semibold text-amber-300';
+        }
+        if (startBtn) {
+          startBtn.disabled = true;
+          startBtn.textContent = 'Leitura Pendente • Arraste até o Fim';
+          startBtn.className =
+            'px-5 py-3 rounded-2xl bg-abyss/80 border border-blue-900 text-blue-400/50 text-xs sm:text-sm font-extrabold cursor-not-allowed transition';
+        }
+      }
+    }
+
+    function checkReadingReachedBottom() {
+      const box = document.getElementById('percentageReadingScrollBox');
+      if (!box) return false;
+
+      const noScrollNeeded = box.scrollHeight <= box.clientHeight + 6;
+      const reachedBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 14;
+
+      if ((noScrollNeeded || reachedBottom) && !state.hasCompletedReading) {
+        state.hasCompletedReading = true;
+        updateReadingUnlockUI();
+        window.switchAfterRegisterTab('percentage');
+        return true;
+      }
+      return state.hasCompletedReading;
+    }
+
+    function bindReadingDragDetection() {
+      const box = document.getElementById('percentageReadingScrollBox');
+      if (!box || box.dataset.dragBound === 'true') return;
+      box.dataset.dragBound = 'true';
+
+      let touchStartY = null;
+
+      box.addEventListener('scroll', () => {
+        checkReadingReachedBottom();
+      }, { passive: true });
+
+      box.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length > 0) {
+          touchStartY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      box.addEventListener('touchmove', (e) => {
+        if (touchStartY !== null && e.touches && e.touches.length > 0) {
+          const currentY = e.touches[0].clientY;
+          const deltaY = touchStartY - currentY;
+          if (deltaY > 4) {
+            box.scrollTop += deltaY;
+            touchStartY = currentY;
+          }
+        }
+        checkReadingReachedBottom();
+      }, { passive: true });
+
+      box.addEventListener('touchend', () => {
+        touchStartY = null;
+        checkReadingReachedBottom();
+      }, { passive: true });
+    }
+
+    window.unlockAndStartReadingGame = function () {
+      if (!state.hasCompletedReading && !checkReadingReachedBottom()) {
+        window.showToast('Arraste até lá embaixo', 'Leve o conteúdo até o final para identificar a leitura.', 'error');
+        return;
+      }
+      window.switchAfterRegisterTab('modes');
+      window.startGame('easy');
+    };
+
+    function updateCornerBadge() {
+      const badge = document.getElementById('cornerUserBadge');
+      if (!badge) return;
+
+      if (state.student && state.currentScreen !== 'home') {
+        badge.textContent = `${state.student.name} • ${state.student.className}`;
+        badge.classList.remove('hidden');
+      } else if (state.teacher && state.currentScreen !== 'home') {
+        badge.textContent = state.teacher.name;
+        badge.classList.remove('hidden');
+      } else {
+        badge.textContent = '';
+        badge.classList.add('hidden');
+      }
+    }
+
+    window.navigateTo = function (screenName) {
+      clearQuestionTimer();
+      state.isTransitioning = false;
+
+      const screens = {
+        home: 'screenHome',
+        difficulty: 'screenDifficulty',
+        game: 'screenGame',
+        result: 'screenResult',
+        teacherDashboard: 'screenTeacherDashboard'
+      };
+
+      Object.values(screens).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const targetId = screens[screenName] || screens.home;
+      const targetEl = document.getElementById(targetId);
+      if (targetEl) targetEl.classList.remove('hidden');
+
+      state.currentScreen = screenName;
+      updateCornerBadge();
+
+      if (screenName === 'difficulty') {
+        state.hasCompletedReading = false;
+        updateReadingUnlockUI();
+        bindReadingDragDetection();
+        const box = document.getElementById('percentageReadingScrollBox');
+        if (box) box.scrollTop = 0;
+        window.switchAfterRegisterTab('percentage');
+        updateModeLocksUI();
+        setTimeout(() => checkReadingReachedBottom(), 120);
+      } else if (screenName === 'teacherDashboard') {
+        window.renderTeacherDashboard();
+      }
+
+      if (screenName === 'game') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        const gameSection = document.getElementById('screenGame');
+        if (gameSection) {
+          gameSection.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+
+    window.resetToNameScreen = function () {
+      clearQuestionTimer();
+      state.isTransitioning = false;
+      state.student = null;
+      state.teacher = null;
+      state.hasCompletedReading = false;
+      state.entryRole = 'student';
+      window.__tpRole = 'student';
+
+      const nameInput = document.getElementById('entryName');
+      const classInput = document.getElementById('entryClass');
+      if (nameInput) {
+        nameInput.disabled = false;
+        nameInput.readOnly = false;
+        nameInput.value = '';
+      }
+      if (classInput) {
+        classInput.disabled = false;
+        classInput.readOnly = false;
+        classInput.value = '';
+      }
+
+      window.setEntryRole('student');
+      window.navigateTo('home');
+      if (nameInput) {
+        setTimeout(() => {
+          try { nameInput.focus(); } catch (e) {}
+        }, 80);
+      }
+    };
+
+    function updateModeLocksUI() {
+      const mediumUnlocked = Boolean(state.completedModes.easy);
+      const hardUnlocked = Boolean(state.completedModes.easy && state.completedModes.medium);
+
+      const mediumBtn = document.getElementById('btnStartMedium');
+      const mediumStatus = document.getElementById('lockStatusMedium');
+      if (mediumBtn && mediumStatus) {
+        if (mediumUnlocked) {
+          mediumBtn.disabled = false;
+          mediumBtn.className = 'mt-6 w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-700 to-blue-500 hover:from-blue-600 hover:to-blue-400 text-white font-extrabold text-sm shadow-lg transition cursor-pointer';
+          mediumStatus.textContent = state.completedModes.medium ? 'Modo Médio concluído.' : 'Modo Médio liberado.';
+          mediumStatus.className = 'mt-3 text-xs font-bold text-cyan-300';
+        } else {
+          mediumBtn.disabled = true;
+          mediumBtn.className = 'mt-6 w-full py-3.5 rounded-2xl bg-abyss/80 border border-blue-900 text-blue-400/50 font-extrabold text-sm cursor-not-allowed';
+          mediumStatus.textContent = 'Bloqueado: conclua o Modo Fácil primeiro.';
+          mediumStatus.className = 'mt-3 text-xs font-bold text-amber-300/90';
+        }
+      }
+
+      const hardBtn = document.getElementById('btnStartHard');
+      const hardStatus = document.getElementById('lockStatusHard');
+      if (hardBtn && hardStatus) {
+        if (hardUnlocked) {
+          hardBtn.disabled = false;
+          hardBtn.className = 'mt-6 w-full py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white font-extrabold text-sm shadow-lg transition cursor-pointer';
+          hardStatus.textContent = state.completedModes.hard ? 'Modo Difícil concluído.' : 'Modo Difícil liberado.';
+          hardStatus.className = 'mt-3 text-xs font-bold text-cyan-300';
+        } else {
+          hardBtn.disabled = true;
+          hardBtn.className = 'mt-6 w-full py-3.5 rounded-2xl bg-abyss/80 border border-blue-900 text-blue-400/50 font-extrabold text-sm cursor-not-allowed';
+          hardStatus.textContent = 'Bloqueado: conclua o Modo Fácil e o Modo Médio.';
+          hardStatus.className = 'mt-3 text-xs font-bold text-amber-300/90';
+        }
+      }
+    }
+
+    function syncCompletedModesForCurrentStudent() {
+      state.completedModes = { easy: false, medium: false, hard: false };
+      if (!state.student) {
+        updateModeLocksUI();
+        return;
+      }
+
+      const nameKey = state.student.name.trim().toLowerCase();
+      const classKey = state.student.className.trim().toLowerCase();
+
+      state.attemptsList.forEach((attempt) => {
+        const sameName = (attempt.studentName || '').trim().toLowerCase() === nameKey;
+        const sameClass = (attempt.studentClass || '').trim().toLowerCase() === classKey;
+        if (sameName && sameClass && attempt.mode && Object.prototype.hasOwnProperty.call(state.completedModes, attempt.mode)) {
+          state.completedModes[attempt.mode] = true;
+        }
+      });
+
+      updateModeLocksUI();
+    }
+
+    async function initCloudBackend() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        state.db = db;
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          state.user = user;
+          if (user) {
+            subscribeToCloudCollections();
+          }
+        });
+      } catch (err) {
+        console.error('Erro ao inicializar nuvem:', err);
+      }
+    }
+
+    function subscribeToCloudCollections() {
+      if (!state.db || !state.user) return;
+      if (state.unsubStudents) state.unsubStudents();
+      if (state.unsubAttempts) state.unsubAttempts();
+
+      const studentsRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'tech_potent_students');
+      const attemptsRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'tech_potent_attempts');
+
+      state.unsubStudents = onSnapshot(studentsRef, (snapshot) => {
+        const rows = [];
+        snapshot.forEach((docSnap) => rows.push({ id: docSnap.id, ...docSnap.data() }));
+        rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.studentsList = rows;
+        if (state.currentScreen === 'teacherDashboard') window.renderTeacherDashboard();
+      });
+
+      state.unsubAttempts = onSnapshot(attemptsRef, (snapshot) => {
+        const rows = [];
+        snapshot.forEach((docSnap) => rows.push({ id: docSnap.id, ...docSnap.data() }));
+        rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.attemptsList = rows;
+        syncCompletedModesForCurrentStudent();
+        if (state.currentScreen === 'teacherDashboard') window.renderTeacherDashboard();
+      });
+    }
+
+    async function saveStudentToCloud(studentData) {
+      const record = { ...studentData, createdAt: Date.now() };
+      const exists = state.studentsList.some(
+        (s) =>
+          (s.name || '').trim().toLowerCase() === record.name.trim().toLowerCase() &&
+          (s.className || '').trim().toLowerCase() === record.className.trim().toLowerCase()
+      );
+      if (!exists) state.studentsList = [record, ...state.studentsList];
+
+      if (!state.db || !state.user) return false;
+      try {
+        const studentsRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'tech_potent_students');
+        await addDoc(studentsRef, { ...record, userId: state.user.uid });
+        return true;
+      } catch (err) {
+        console.error('Erro ao salvar aluno:', err);
+        return false;
+      }
+    }
+
+    async function saveAttemptToCloud(attemptData) {
+      const record = { ...attemptData, createdAt: Date.now() };
+      state.attemptsList = [record, ...state.attemptsList];
+
+      if (!state.db || !state.user) {
+        return { savedCloud: false, message: 'Resultado registrado na sessão atual.' };
+      }
+      try {
+        const attemptsRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'tech_potent_attempts');
+        await addDoc(attemptsRef, { ...record, userId: state.user.uid });
+        return { savedCloud: true, message: 'Resultado salvo na nuvem para o professor.' };
+      } catch (err) {
+        console.error('Erro ao salvar resultado:', err);
+        return { savedCloud: false, message: 'Resultado registrado localmente.' };
+      }
+    }
+
+    window.setEntryRole = function (role) {
+      const normalizedRole = role === 'teacher' ? 'teacher' : 'student';
+      state.entryRole = normalizedRole;
+      window.__tpRole = normalizedRole;
+
+      const studentTab = document.getElementById('tabRoleStudent');
+      const teacherTab = document.getElementById('tabRoleTeacher');
+      const classGroup = document.getElementById('studentClassFieldGroup');
+      const submitText = document.getElementById('mainEntrySubmitText');
+
+      const activeClasses =
+        'py-3 px-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 border-2 border-sky-300 text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 shadow-glow transition cursor-pointer';
+      const inactiveClasses =
+        'py-3 px-3.5 rounded-2xl bg-abyss/90 hover:bg-blue-950 border-2 border-blue-800/80 hover:border-blue-500 text-blue-100 font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 transition cursor-pointer';
+
+      if (normalizedRole === 'teacher') {
+        if (teacherTab) teacherTab.className = activeClasses;
+        if (studentTab) studentTab.className = inactiveClasses;
+        if (classGroup) classGroup.classList.add('hidden');
+        if (submitText) submitText.textContent = 'ENTRAR COMO PROFESSOR';
+      } else {
+        if (studentTab) studentTab.className = activeClasses;
+        if (teacherTab) teacherTab.className = inactiveClasses;
+        if (classGroup) classGroup.classList.remove('hidden');
+        if (submitText) submitText.textContent = 'ENTRAR NO APLICATIVO';
+      }
+    };
+
+    window.handleAuthEntrySubmit = function (event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+
+      if (state.entryRole === 'teacher' || window.__tpRole === 'teacher') {
+        return window.handleQuickTeacherEnter(event);
+      }
+
+      const nameInput = document.getElementById('entryName');
+      const classInput = document.getElementById('entryClass');
+
+      const name = (nameInput?.value || '').trim().replace(/\s+/g, ' ');
+      const className = (classInput?.value || '').trim().replace(/\s+/g, ' ') || 'Turma';
+
+      if (!name) {
+        window.showToast('Preencha seu nome', 'Digite seu nome para entrar.', 'error');
+        if (nameInput) nameInput.focus();
+        return false;
+      }
+
+      const studentRecord = {
+        name,
+        className,
+        dateFormatted: new Date().toLocaleString('pt-BR')
+      };
+
+      state.student = studentRecord;
+      syncCompletedModesForCurrentStudent();
+      window.navigateTo('difficulty');
+
+      saveStudentToCloud(studentRecord).catch((err) => console.error(err));
+      return false;
+    };
+
+    window.handleQuickTeacherEnter = function (event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      const nameInput = document.getElementById('entryName');
+      const nameVal = (nameInput?.value || '').trim() || 'Professor(a)';
+
+      state.teacher = { name: nameVal };
+
+      const titleEl = document.getElementById('teacherWelcomeTitle');
+      if (titleEl) titleEl.textContent = `Painel de ${nameVal}`;
+
+      window.navigateTo('teacherDashboard');
+      window.showToast('Acesso liberado', `Bem-vindo(a), ${nameVal}!`, 'success');
+      return false;
+    };
+
+    function formatNumber(num) {
+      if (Number.isInteger(num)) return String(num);
+      return Number(num).toFixed(1).replace('.', ',');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function buildOptions(correctValue, suffix = '', isDecimal = false) {
+      const correctLabel = `${isDecimal ? formatNumber(correctValue) : correctValue}${suffix}`;
+      const candidates = new Set([correctLabel]);
+      const stepBase = isDecimal
+        ? Math.max(0.5, Number((Math.abs(correctValue) * 0.15).toFixed(1)))
+        : Math.max(2, Math.round(Math.abs(correctValue) * 0.2));
+
+      let guard = 0;
+      while (candidates.size < 4 && guard < 60) {
+        guard++;
+        const mult = randInt(1, 3) * (Math.random() < 0.5 ? -1 : 1);
+        const raw = isDecimal
+          ? Number((correctValue + mult * stepBase).toFixed(1))
+          : correctValue + mult * stepBase;
+        const label = `${isDecimal ? formatNumber(raw) : raw}${suffix}`;
+        if (label !== correctLabel) candidates.add(label);
+      }
+
+      let fallback = 1;
+      while (candidates.size < 4) {
+        const alt = `${isDecimal ? formatNumber(correctValue + fallback * 0.5) : correctValue + fallback}${suffix}`;
+        candidates.add(alt);
+        fallback++;
+      }
+
+      return shuffleArray(Array.from(candidates)).map((label) => ({
+        label,
+        isCorrect: label === correctLabel
+      }));
+    }
+
+    function generateQuestionsForMode(modeKey) {
+      const config = MODE_CONFIG[modeKey] || MODE_CONFIG.easy;
+      const total = config.questionCount;
+      const generated = [];
+
+      const percentagePresets = [
+        { pct: 10, base: 50, ans: 5 },
+        { pct: 10, base: 120, ans: 12 },
+        { pct: 10, base: 250, ans: 25 },
+        { pct: 20, base: 50, ans: 10 },
+        { pct: 20, base: 150, ans: 30 },
+        { pct: 25, base: 40, ans: 10 },
+        { pct: 25, base: 80, ans: 20 },
+        { pct: 25, base: 120, ans: 30 },
+        { pct: 50, base: 60, ans: 30 },
+        { pct: 50, base: 90, ans: 45 },
+        { pct: 50, base: 140, ans: 70 },
+        { pct: 60, base: 50, ans: 30 },
+        { pct: 60, base: 100, ans: 60 },
+        { pct: 75, base: 40, ans: 30 },
+        { pct: 75, base: 80, ans: 60 }
+      ];
+
+      let safety = 0;
+      while (generated.length < total && safety < 500) {
+        safety++;
+        let question = null;
+
+        if (modeKey === 'easy') {
+          const preset = percentagePresets[generated.length % percentagePresets.length];
+          question = {
+            category: 'Porcentagem',
+            actionLabel: 'CALCULE A PORCENTAGEM',
+            prompt: `${preset.pct}% de ${preset.base}`,
+            options: buildOptions(preset.ans, '', false)
+          };
+        } else if (modeKey === 'medium') {
+          const pctList = [15, 20, 30, 40, 60, 75];
+          const baseList = [60, 80, 120, 200, 240];
+          const pct = pctList[randInt(0, pctList.length - 1)];
+          const base = baseList[randInt(0, baseList.length - 1)];
+          const ans = (pct * base) / 100;
+          question = {
+            category: 'Porcentagem',
+            actionLabel: 'CALCULE A PORCENTAGEM',
+            prompt: `${pct}% de ${base}`,
+            options: buildOptions(ans, '', !Number.isInteger(ans))
+          };
+        } else {
+          const pctList = [12, 18, 35, 45, 65, 85];
+          const baseList = [50, 150, 200, 300];
+          const pct = pctList[randInt(0, pctList.length - 1)];
+          const base = baseList[randInt(0, baseList.length - 1)];
+          const ans = Number(((pct * base) / 100).toFixed(1));
+          question = {
+            category: 'Porcentagem',
+            actionLabel: 'CALCULE A PORCENTAGEM',
+            prompt: `${pct}% de ${base}`,
+            options: buildOptions(ans, '', !Number.isInteger(ans))
+          };
+        }
+
+        if (question) generated.push(question);
+      }
+
+      return generated.slice(0, total);
+    }
+
+    function updateTimerUI() {
+      const timerEl = document.getElementById('hudTimer');
+      const timerBox = document.getElementById('timerBox');
+      if (timerEl) timerEl.textContent = `${state.timeLeft}s`;
+      if (timerBox) {
+        if (state.timeLeft <= 5) {
+          timerBox.classList.add('timer-urgent', 'border-rose-500', 'bg-rose-950/70');
+        } else {
+          timerBox.classList.remove('timer-urgent', 'border-rose-500', 'bg-rose-950/70');
+        }
+      }
+    }
+
+    function startQuestionTimer() {
+      clearQuestionTimer();
+      const config = MODE_CONFIG[state.activeMode] || MODE_CONFIG.easy;
+      state.timeLeft = config.secondsPerQuestion;
+      updateTimerUI();
+
+      state.timerId = setInterval(() => {
+        if (state.isTransitioning) return;
+        state.timeLeft--;
+        updateTimerUI();
+
+        if (state.timeLeft <= 0) {
+          clearQuestionTimer();
+          handleOptionSelect(-1);
+        }
+      }, 1000);
+    }
+
+    function renderCurrentQuestion() {
+      const q = state.questions[state.currentIndex];
+      if (!q) {
+        finishGame();
+        return;
+      }
+
+      state.isTransitioning = false;
+
+      const progressEl = document.getElementById('hudQuestionProgress');
+      if (progressEl) {
+        progressEl.textContent = `Questão ${state.currentIndex + 1}/${state.questions.length}`;
+      }
+
+      const actionEl = document.getElementById('questionActionBadge');
+      if (actionEl) actionEl.textContent = q.actionLabel || 'CALCULE A PORCENTAGEM';
+
+      const promptEl = document.getElementById('questionPrompt');
+      if (promptEl) promptEl.textContent = q.prompt;
+
+      const feedbackEl = document.getElementById('hintFeedbackText');
+      if (feedbackEl) feedbackEl.textContent = '';
+
+      const hintsEl = document.getElementById('hintsLeftCount');
+      const hintBtn = document.getElementById('btnEliminateTwo');
+      if (hintsEl) hintsEl.textContent = String(state.hintsLeft);
+      if (hintBtn) hintBtn.disabled = state.hintsLeft <= 0;
+
+      const grid = document.getElementById('optionsGrid');
+      if (grid) {
+        grid.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.optionIndex = String(idx);
+          btn.onclick = () => handleOptionSelect(idx);
+          btn.className =
+            'option-btn w-full p-3.5 sm:p-4 rounded-2xl bg-abyss/90 hover:bg-blue-950 border-2 border-blue-800/80 hover:border-cyan-400 text-left flex items-center gap-3 transition cursor-pointer';
+          btn.innerHTML = `
+            <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-blue-900/80 border border-blue-600/60 flex items-center justify-center text-xs sm:text-sm font-black text-cyan-300 shrink-0">${letters[idx]}</span>
+            <span class="text-base sm:text-xl font-black text-white">${escapeHtml(opt.label)}</span>
+          `;
+          grid.appendChild(btn);
+        });
+      }
+
+      startQuestionTimer();
+    }
+
+    window.useEliminateTwoHint = function () {
+      if (state.isTransitioning || state.hintsLeft <= 0) return;
+      const q = state.questions[state.currentIndex];
+      if (!q) return;
+
+      const buttons = Array.from(document.querySelectorAll('#optionsGrid .option-btn'));
+      const wrongCandidates = buttons.filter((btn) => {
+        const idx = Number(btn.dataset.optionIndex);
+        return !btn.disabled && q.options[idx] && !q.options[idx].isCorrect;
+      });
+
+      if (wrongCandidates.length < 2) return;
+
+      shuffleArray(wrongCandidates)
+        .slice(0, 2)
+        .forEach((btn) => {
+          btn.disabled = true;
+          btn.classList.add('opacity-30', 'cursor-not-allowed', 'line-through');
+        });
+
+      state.hintsLeft--;
+      const hintsEl = document.getElementById('hintsLeftCount');
+      const hintBtn = document.getElementById('btnEliminateTwo');
+      if (hintsEl) hintsEl.textContent = String(state.hintsLeft);
+      if (hintBtn) hintBtn.disabled = true;
+
+      const feedbackEl = document.getElementById('hintFeedbackText');
+      if (feedbackEl) feedbackEl.textContent = '2 alternativas incorretas foram eliminadas!';
+    };
+
+    function handleOptionSelect(selectedIndex) {
+      if (state.isTransitioning) return;
+      state.isTransitioning = true;
+      clearQuestionTimer();
+
+      const q = state.questions[state.currentIndex];
+      const buttons = Array.from(document.querySelectorAll('#optionsGrid .option-btn'));
+      let isRight = false;
+
+      buttons.forEach((btn) => {
+        const idx = Number(btn.dataset.optionIndex);
+        const opt = q.options[idx];
+        btn.disabled = true;
+
+        if (opt && opt.isCorrect) {
+          btn.classList.remove('border-blue-800/80', 'bg-abyss/90');
+          btn.classList.add('border-emerald-400', 'bg-emerald-950/70');
+          if (idx === selectedIndex) isRight = true;
+        } else if (idx === selectedIndex) {
+          btn.classList.remove('border-blue-800/80', 'bg-abyss/90');
+          btn.classList.add('border-rose-500', 'bg-rose-950/70');
+        }
+      });
+
+      const feedbackEl = document.getElementById('hintFeedbackText');
+      if (isRight) {
+        state.correctCount++;
+        state.score += 100;
+        if (feedbackEl) feedbackEl.textContent = 'Resposta correta!';
+      } else if (selectedIndex === -1) {
+        if (feedbackEl) feedbackEl.textContent = 'Tempo esgotado!';
+      } else {
+        if (feedbackEl) feedbackEl.textContent = 'Resposta incorreta.';
+      }
+
+      setTimeout(() => {
+        state.currentIndex++;
+        if (state.currentIndex < state.questions.length) {
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        } else {
+          finishGame();
+        }
+      }, 950);
+    }
+
+    async function finishGame() {
+      clearQuestionTimer();
+      const config = MODE_CONFIG[state.activeMode] || MODE_CONFIG.easy;
+      const total = state.questions.length || config.questionCount;
+      const percent = Math.round((state.correctCount / total) * 100);
+
+      state.completedModes[config.key] = true;
+      updateModeLocksUI();
+
+      const modeBadge = document.getElementById('resultModeBadge');
+      const congratsTitle = document.getElementById('resultCongratsTitle');
+      const thankYouMessage = document.getElementById('resultThankYouMessage');
+      const correctEl = document.getElementById('resultCorrect');
+      const percentEl = document.getElementById('resultPercent');
+      const saveStatusEl = document.getElementById('saveResultStatus');
+
+      const studentDisplayName = (state.student?.name || 'Aluno').trim();
+
+      if (modeBadge) modeBadge.textContent = `Modo ${config.label} • ${total} Questões`;
+      if (congratsTitle) congratsTitle.textContent = `Parabéns, ${studentDisplayName}!`;
+      if (thankYouMessage) {
+        thankYouMessage.textContent = `Obrigado por participar e concluir o Modo ${config.label}! Excelente dedicação nos cálculos de porcentagem.`;
+      }
+      if (correctEl) correctEl.textContent = `${state.correctCount}/${total}`;
+      if (percentEl) percentEl.textContent = `${percent}%`;
+      if (saveStatusEl) saveStatusEl.textContent = 'Salvando resultado para o professor...';
+
+      window.navigateTo('result');
+
+      if (state.correctCount === total && total > 0) {
+        if (congratsTitle) {
+          congratsTitle.textContent = `Parabéns, ${studentDisplayName}! Você acertou tudo!`;
+        }
+        if (thankYouMessage) {
+          thankYouMessage.textContent = `100% de acertos (${total}/${total}) no Modo ${config.label}! Incrível desempenho!`;
+        }
+        launchConfettiCelebration();
+      }
+
+      const attemptPayload = {
+        studentName: state.student?.name || 'Aluno',
+        studentClass: state.student?.className || 'Turma',
+        mode: config.key,
+        modeLabel: config.label,
+        correct: state.correctCount,
+        total,
+        percent,
+        dateFormatted: new Date().toLocaleString('pt-BR')
+      };
+
+      const res = await saveAttemptToCloud(attemptPayload);
+      if (saveStatusEl) saveStatusEl.textContent = res.message;
+    }
+
+    function launchConfettiCelebration() {
+      const container = document.getElementById('confettiContainer');
+      if (!container) return;
+
+      container.innerHTML = '';
+      const colors = ['#38bdf8', '#22d3ee', '#facc15', '#4ade80', '#f472b6', '#a78bfa', '#fb923c'];
+      const totalPieces = 95;
+
+      for (let i = 0; i < totalPieces; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        const size = Math.floor(Math.random() * 8) + 7;
+        piece.style.width = `${size}px`;
+        piece.style.height = `${Math.round(size * 0.6)}px`;
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.borderRadius = Math.random() > 0.5 ? '9999px' : '2px';
+        piece.style.animationDuration = `${(Math.random() * 2 + 2.3).toFixed(2)}s`;
+        piece.style.animationDelay = `${(Math.random() * 0.6).toFixed(2)}s`;
+        container.appendChild(piece);
+      }
+
+      setTimeout(() => {
+        if (container) container.innerHTML = '';
+      }, 5200);
+    }
+
+    window.replayCurrentMode = function () {
+      window.startGame(state.activeMode || 'easy');
+    };
+
+    window.startGame = function (modeKey) {
+      if (!state.student) {
+        window.showToast('Cadastro necessário', 'Preencha seu nome e turma primeiro.', 'error');
+        window.navigateTo('home');
+        return;
+      }
+
+      if (modeKey === 'medium' && !state.completedModes.easy) {
+        window.showToast('Modo Médio bloqueado', 'Conclua o Modo Fácil para liberar o Modo Médio.', 'error');
+        updateModeLocksUI();
+        return;
+      }
+
+      if (modeKey === 'hard' && (!state.completedModes.easy || !state.completedModes.medium)) {
+        window.showToast('Modo Difícil bloqueado', 'Conclua o Modo Fácil e o Modo Médio para liberar o Difícil.', 'error');
+        updateModeLocksUI();
+        return;
+      }
+
+      const config = MODE_CONFIG[modeKey] || MODE_CONFIG.easy;
+      state.activeMode = config.key;
+      state.questions = generateQuestionsForMode(config.key);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.correctCount = 0;
+      state.hintsLeft = config.hintsAvailable;
+      state.isTransitioning = false;
+
+      window.navigateTo('game');
+      renderCurrentQuestion();
+      const gameEl = document.getElementById('screenGame');
+      if (gameEl) {
+        gameEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    };
+
+    window.setTeacherModeFilter = function (filterKey) {
+      state.teacherModeFilter = filterKey;
+      const map = {
+        all: 'filterBtnAll',
+        easy: 'filterBtnEasy',
+        medium: 'filterBtnMedium',
+        hard: 'filterBtnHard'
+      };
+      Object.entries(map).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.className =
+          key === filterKey
+            ? 'px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold cursor-pointer'
+            : 'px-3.5 py-2 rounded-xl bg-abyss hover:bg-blue-950 border border-blue-800 text-blue-200 text-xs font-bold cursor-pointer';
+      });
+      window.renderTeacherDashboard();
+    };
+
+    window.refreshTeacherData = function () {
+      window.renderTeacherDashboard();
+      window.showToast('Atualizado', 'Registros do painel atualizados.', 'info');
+    };
+
+    window.renderTeacherDashboard = function () {
+      const studentsCountEl = document.getElementById('statTotalStudents');
+      const attemptsCountEl = document.getElementById('statTotalAttempts');
+      const avgAccEl = document.getElementById('statAvgAccuracy');
+      const tbody = document.getElementById('teacherAttemptsTableBody');
+      const studentsContainer = document.getElementById('registeredStudentsList');
+      const searchVal = (document.getElementById('teacherSearchInput')?.value || '').trim().toLowerCase();
+
+      if (studentsCountEl) studentsCountEl.textContent = String(state.studentsList.length);
+      if (attemptsCountEl) attemptsCountEl.textContent = String(state.attemptsList.length);
+
+      if (avgAccEl) {
+        if (state.attemptsList.length === 0) {
+          avgAccEl.textContent = '0%';
+        } else {
+          const sum = state.attemptsList.reduce((acc, item) => acc + Number(item.percent || 0), 0);
+          avgAccEl.textContent = `${Math.round(sum / state.attemptsList.length)}%`;
+        }
+      }
+
+      if (tbody) {
+        const filtered = state.attemptsList.filter((item) => {
+          const matchMode = state.teacherModeFilter === 'all' || item.mode === state.teacherModeFilter;
+          const matchSearch =
+            !searchVal ||
+            (item.studentName || '').toLowerCase().includes(searchVal) ||
+            (item.studentClass || '').toLowerCase().includes(searchVal);
+          return matchMode && matchSearch;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-8 text-center text-blue-300/70">Nenhum registro encontrado.</td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = filtered
+            .map(
+              (item) => `
+              <tr class="hover:bg-blue-950/40 transition">
+                <td class="py-3 px-4 font-bold text-white">${escapeHtml(item.studentName)}</td>
+                <td class="py-3 px-4 text-blue-200">${escapeHtml(item.studentClass)}</td>
+                <td class="py-3 px-4 text-cyan-300 font-bold">${escapeHtml(item.modeLabel || item.mode)}</td>
+                <td class="py-3 px-4 font-bold">${escapeHtml(item.correct)}/${escapeHtml(item.total)}</td>
+                <td class="py-3 px-4 font-extrabold text-white">${escapeHtml(item.percent)}%</td>
+                <td class="py-3 px-4 text-xs text-blue-300/80">${escapeHtml(item.dateFormatted || '')}</td>
+              </tr>
+            `
+            )
+            .join('');
+        }
+      }
+
+      if (studentsContainer) {
+        if (state.studentsList.length === 0) {
+          studentsContainer.innerHTML = '<span class="text-xs text-blue-300/70">Nenhum aluno cadastrado ainda.</span>';
+        } else {
+          studentsContainer.innerHTML = state.studentsList
+            .map(
+              (st) => `
+              <span class="px-3 py-1.5 rounded-xl bg-abyss border border-blue-800/80 text-xs font-bold text-cyan-200">
+                ${escapeHtml(st.name)} • ${escapeHtml(st.className)}
+              </span>
+            `
+            )
+            .join('');
+        }
+      }
+    };
+
+    function bootstrapApp() {
+      const formAuth = document.getElementById('authEntryForm');
+      if (formAuth) {
+        formAuth.addEventListener('submit', (e) => {
+          e.preventDefault();
+          return window.handleAuthEntrySubmit(e);
+        });
+      }
+
+      const nameInput = document.getElementById('entryName');
+      const classInput = document.getElementById('entryClass');
+      if (nameInput) {
+        nameInput.disabled = false;
+        nameInput.readOnly = false;
+      }
+      if (classInput) {
+        classInput.disabled = false;
+        classInput.readOnly = false;
+      }
+
+      window.setEntryRole('student');
+      bindReadingDragDetection();
+      window.navigateTo('home');
+      initCloudBackend();
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
+  </script>
+</body>
+</html>
